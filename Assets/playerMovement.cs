@@ -35,7 +35,7 @@ public class playerMovement : MonoBehaviour
         //transform.Translate(moveDirection * speed * Time.deltaTime, Space.World);
 
 
-        var matrix = Matrix4x4.Rotate(Quaternion.Euler(0,transform.eulerAngles.x,0));
+        var matrix = Matrix4x4.Rotate(Quaternion.Euler(0,transform.eulerAngles.y,0));
         var skewedInput = matrix.MultiplyPoint3x4(moveDirection);
 
         //moveDirection.Normalize();
