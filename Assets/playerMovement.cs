@@ -13,6 +13,10 @@ public class playerMovement : MonoBehaviour
     public bool doubleJump;
     private Camera mainCam;
 
+    public int playerHealth = 3;
+    public float playerStamina = 10;
+    public bool playerHit = false;
+    public bool justHit = true;
 
     // Start is called before the first frame update
     void Start()
@@ -24,6 +28,24 @@ public class playerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        Movement();
+        mouseLook();
+        IframeCheck();
+    }
+
+    void mouseLook(){
+        Cursor.lockState = CursorLockMode.Locked;
+        //if (Cursor.lockState != CursorLockMode.Locked) return;
+
+        Vector2 targetMouseDelta = new Vector2(
+            Input.GetAxisRaw("Mouse X"),
+            Input.GetAxisRaw("Mouse Y")
+        );
+
+        transform.Rotate(0,targetMouseDelta.x,0);
+    }
+
+    void Movement(){
         //Made by following Kozmobot Games' Unity 3D platformer tutorials
         float hMove = Input.GetAxis("Horizontal");
         float vMove = Input.GetAxis("Vertical");
@@ -34,14 +56,11 @@ public class playerMovement : MonoBehaviour
         magnitude = Mathf.Clamp01(magnitude);
         //transform.Translate(moveDirection * speed * Time.deltaTime, Space.World);
 
-
         var matrix = Matrix4x4.Rotate(Quaternion.Euler(0,transform.eulerAngles.y,0));
         var skewedInput = matrix.MultiplyPoint3x4(moveDirection);
 
         //moveDirection.Normalize();
         moveDirection = Vector3.ClampMagnitude(skewedInput, 1f);
-
-
 
         conn.SimpleMove(moveDirection * magnitude * speed);
 
@@ -73,19 +92,25 @@ public class playerMovement : MonoBehaviour
             Quaternion toRotate = Quaternion.LookRotation(moveDirection, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, toRotate, rotationSpeed * Time.deltaTime);
         }
-
-        mouseLook();
     }
 
-    void mouseLook(){
-        Cursor.lockState = CursorLockMode.Locked;
-        //if (Cursor.lockState != CursorLockMode.Locked) return;
+    void IframeCheck()
+    {
+        if(playerHealth <= 0){
+            Destroy(gameObject);
+        }
+        if (playerHit && justHit)
+        {
+            Invoke("colRefresh", 2);
+            justHit = false;
+            //Invoke("flash", .5f);
+        }
+    }
 
-        Vector2 targetMouseDelta = new Vector2(
-            Input.GetAxisRaw("Mouse X"),
-            Input.GetAxisRaw("Mouse Y")
-        );
-
-        transform.Rotate(0,targetMouseDelta.x,0);
+    void colRefresh()
+    {
+        playerHit = false; 
+        justHit = true;
+        GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
     }
 }
