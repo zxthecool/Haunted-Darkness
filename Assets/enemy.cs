@@ -24,6 +24,5 @@ public class enemy : MonoBehaviour
             playerScript.playerHealth -= 1;
             playerScript.playerHit = true;
         }
-
     }
 }

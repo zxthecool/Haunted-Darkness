@@ -17,6 +17,8 @@ public class playerMovement : MonoBehaviour
     public float playerStamina = 10;
     public bool playerHit = false;
     public bool justHit = true;
+    public int heldItem = 0;
+    public List<int> inventory = new List<int>{};
 
     // Start is called before the first frame update
     void Start()
