@@ -6,6 +6,10 @@ public class enemy : MonoBehaviour
 {
     public playerMovement playerScript;
     public GameObject player;
+    public bool enemyHit = false;
+    public bool justHit = true;
+    public int enemyHealth = 3;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -15,7 +19,7 @@ public class enemy : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-
+        IframeCheck();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -24,5 +28,30 @@ public class enemy : MonoBehaviour
             playerScript.playerHealth -= 1;
             playerScript.playerHit = true;
         }
+        if(other.tag == "attack" && !enemyHit){
+            enemyHealth -= 1;
+            enemyHit = true;
+            GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 0f, 0f, 1.0f));
+        }
     }
+
+    void IframeCheck()
+    {
+        if(enemyHealth <= 0){
+            Destroy(gameObject);
+        }
+        if (enemyHit && justHit)
+        {
+            Invoke("colRefresh", 1);
+            justHit = false;
+        }
+    }
+
+    void colRefresh()
+    {
+        enemyHit = false; 
+        justHit = true;
+        GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
+    }
+
 }

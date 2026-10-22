@@ -19,6 +19,8 @@ public class playerMovement : MonoBehaviour
     public bool justHit = true;
     public int heldItem = 0;
     public List<int> inventory = new List<int>{};
+    public bool attackRefresh;
+    public int weapon = 0;
 
     // Start is called before the first frame update
     void Start()
@@ -33,6 +35,7 @@ public class playerMovement : MonoBehaviour
         Movement();
         mouseLook();
         IframeCheck();
+        Attack();
     }
 
     void mouseLook(){
@@ -45,6 +48,19 @@ public class playerMovement : MonoBehaviour
         );
 
         transform.Rotate(0,targetMouseDelta.x,0);
+    }
+
+    void Attack(){
+        if(Input.GetButtonDown("Fire1") && !attackRefresh && weapon != 0){
+            attackRefresh = true;
+            transform.GetChild(1).gameObject.SetActive(true);
+            Invoke("atkRefresh", .5f);
+        }
+    }
+
+    void atkRefresh(){
+        attackRefresh = false;
+        transform.GetChild(1).gameObject.SetActive(false);
     }
 
     void Movement(){
@@ -103,7 +119,8 @@ public class playerMovement : MonoBehaviour
         }
         if (playerHit && justHit)
         {
-            Invoke("colRefresh", 2);
+            transform.GetChild(2).gameObject.SetActive(true);
+            Invoke("colRefresh", 1);
             justHit = false;
             //Invoke("flash", .5f);
         }
@@ -114,5 +131,6 @@ public class playerMovement : MonoBehaviour
         playerHit = false; 
         justHit = true;
         GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
+        transform.GetChild(2).gameObject.SetActive(false);
     }
 }
