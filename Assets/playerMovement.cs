@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class playerMovement : MonoBehaviour
 {
@@ -21,12 +22,15 @@ public class playerMovement : MonoBehaviour
     public List<int> inventory = new List<int>{};
     public bool attackRefresh;
     public int weapon = 0;
+    private float prevScroll;
+
 
     // Start is called before the first frame update
     void Start()
     {
         conn = GetComponent<CharacterController>();
         mainCam = Camera.main;
+        prevScroll = Input.mouseScrollDelta.y;
     }
 
     // Update is called once per frame
@@ -35,7 +39,27 @@ public class playerMovement : MonoBehaviour
         Movement();
         mouseLook();
         IframeCheck();
+        itemChange();
         Attack();
+    }
+
+    void itemChange(){
+        if(Input.mouseScrollDelta.y != 0 && heldItem != 0){    //Input.GetAxis("Change Item") != prevScroll
+            int itemInd = inventory.IndexOf(heldItem);
+            int change = Math.Sign(Input.mouseScrollDelta.y);
+            print(change);
+            if(itemInd == inventory.Count - 1 && change == 1){
+                heldItem = inventory[0];
+            }
+            else if(itemInd == 0 && change == -1){
+                heldItem = inventory[inventory.Count - 1];
+            }
+            else{
+                heldItem = inventory[itemInd + change];
+            }
+            prevScroll = Input.GetAxis("Change Item");
+        }
+         //Input.mouseScrollDelta.y
     }
 
     void mouseLook(){
@@ -84,7 +108,7 @@ public class playerMovement : MonoBehaviour
 
         yspeed += Physics.gravity.y * Time.deltaTime;
         
-        if (Input.GetButtonDown("Jump"))
+        if (Input.GetButtonDown("Jump") && heldItem == 1)
         {
             yspeed = -0.5f;
         }
@@ -98,7 +122,7 @@ public class playerMovement : MonoBehaviour
         {
             yspeed = -0.5f;
             isGrounded = true;
-            if (Input.GetButtonDown("Jump"))
+            if (Input.GetButtonDown("Jump") && heldItem == 1)
             {
                 yspeed = jumpSpeed;
                 isGrounded = false;

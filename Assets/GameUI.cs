@@ -34,9 +34,23 @@ public class GameUI : MonoBehaviour
         switch(playerScript.heldItem){
             case 0:
                 itemUI.GetChild(0).gameObject.SetActive(false);
+                itemUI.GetChild(1).gameObject.SetActive(false);
+                itemUI.GetChild(2).gameObject.SetActive(false);
             break;
             case 1:
                 itemUI.GetChild(0).gameObject.SetActive(true);
+                itemUI.GetChild(1).gameObject.SetActive(false);
+                itemUI.GetChild(2).gameObject.SetActive(false);
+            break;
+            case 2:
+                itemUI.GetChild(0).gameObject.SetActive(false);
+                itemUI.GetChild(1).gameObject.SetActive(true);
+                itemUI.GetChild(2).gameObject.SetActive(false);
+            break;
+            case 3:
+                itemUI.GetChild(0).gameObject.SetActive(false);
+                itemUI.GetChild(1).gameObject.SetActive(false);
+                itemUI.GetChild(2).gameObject.SetActive(true);
             break;
         }
 
@@ -47,14 +61,14 @@ public class GameUI : MonoBehaviour
                 healthBar.GetChild(5).gameObject.SetActive(false);
             break;
             case 1:
-                healthBar.GetChild(3).gameObject.SetActive(false);
+                healthBar.GetChild(3).gameObject.SetActive(true);
                 healthBar.GetChild(4).gameObject.SetActive(false);
-                healthBar.GetChild(5).gameObject.SetActive(true);
+                healthBar.GetChild(5).gameObject.SetActive(false);
             break;
             case 2:
-                healthBar.GetChild(3).gameObject.SetActive(false);
+                healthBar.GetChild(3).gameObject.SetActive(true);
                 healthBar.GetChild(4).gameObject.SetActive(true);
-                healthBar.GetChild(5).gameObject.SetActive(true);
+                healthBar.GetChild(5).gameObject.SetActive(false);
             break;
             case 3:
                 healthBar.GetChild(3).gameObject.SetActive(true);

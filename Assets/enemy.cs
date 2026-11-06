@@ -9,11 +9,14 @@ public class enemy : MonoBehaviour
     public bool enemyHit = false;
     public bool justHit = true;
     public int enemyHealth = 3;
+    public Color hitColor;
+    private ParticleSystem particle;
 
     // Start is called before the first frame update
     void Start()
     {
         playerScript = player.GetComponent<playerMovement>();
+        particle = GetComponent<ParticleSystem>();
     }
 
     // Update is called once per frame
@@ -31,7 +34,8 @@ public class enemy : MonoBehaviour
         if(other.tag == "attack" && !enemyHit){
             enemyHealth -= 1;
             enemyHit = true;
-            GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 0f, 0f, 1.0f));
+            particle.startColor = hitColor;
+            //GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 0f, 0f, 1.0f));
         }
     }
 
@@ -51,7 +55,8 @@ public class enemy : MonoBehaviour
     {
         enemyHit = false; 
         justHit = true;
-        GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
+        particle.startColor = new Color(1f, 1f, 1f, 1.0f);
+        //GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
     }
 
 }
