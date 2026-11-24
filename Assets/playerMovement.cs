@@ -24,6 +24,8 @@ public class playerMovement : MonoBehaviour
     public int weapon = 0;
     private float prevScroll;
 
+    public Vector3 startPos;
+
 
     // Start is called before the first frame update
     void Start()
@@ -31,6 +33,7 @@ public class playerMovement : MonoBehaviour
         conn = GetComponent<CharacterController>();
         mainCam = Camera.main;
         prevScroll = Input.mouseScrollDelta.y;
+        startPos = transform.position;
     }
 
     // Update is called once per frame
@@ -139,7 +142,7 @@ public class playerMovement : MonoBehaviour
     void IframeCheck()
     {
         if(playerHealth <= 0){
-            Destroy(gameObject);
+            death();
         }
         if (playerHit && justHit)
         {
@@ -148,6 +151,34 @@ public class playerMovement : MonoBehaviour
             justHit = false;
             //Invoke("flash", .5f);
         }
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if(other.tag == "deathPlane" && playerHealth == 0)
+        {
+            death();
+        }
+        else if(other.tag == "deathPlane"){
+
+        }
+    }
+
+    void death()
+    {
+        //playerHealth = 0;
+        //GetComponents<AudioSource>()[6].Play();
+        GetComponent<playerMovement>().enabled = false;
+        GetComponent<MeshRenderer>().enabled = false;
+        Invoke("death2",1);
+    }
+
+    void death2()
+    {
+        GetComponent<MeshRenderer>().enabled = true;
+        transform.position = startPos;
+        //playerHealth = 6;
+        GetComponent<playerMovement>().enabled = true;
     }
 
     void colRefresh()
