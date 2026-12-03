@@ -25,11 +25,14 @@ public class deathPit : MonoBehaviour
     {
         //player = other.gameObject;
 
-        if(other.gameObject.tag == "Player")
+        if(other.tag == "Player")
         {
-            player.GetComponent<playerMovement>().playerHealth -= 1;
+            player = other.gameObject;
+            playerScript = player.GetComponent<playerMovement>();
+            playerScript.playerHealth -= 1;
+            playerScript.startPos = respawnPoint.position;
             //playerScript.enabled = false;
-            player.transform.position = respawnPoint.position;
+            //player.transform.position = respawnPoint.transform.position;
             //playerScript.enabled = true;
         }
     }

@@ -6,6 +6,9 @@ TagManager:
   tags:
   - attack
   - deathPlane
+  - grapplePoint
+  - Lock
+  - mouseHole
   layers:
   - Default
   - TransparentFX
