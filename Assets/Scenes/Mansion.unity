@@ -6889,6 +6889,7 @@ GameObject:
   - component: {fileID: 48496224}
   - component: {fileID: 48496223}
   - component: {fileID: 48496222}
+  - component: {fileID: 48496227}
   m_Layer: 0
   m_Name: VoidMonsterTest
   m_TagString: Untagged
@@ -6932,7 +6933,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -6999,13 +7000,32 @@ Transform:
   m_GameObject: {fileID: 48496221}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 63.9, y: -8.145, z: -34.8}
+  m_LocalPosition: {x: 74.7, y: -8.145, z: -18.8}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 986612476}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &48496227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48496221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f6abcceb71d694aaeaf48d3ff2487f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerScript: {fileID: 0}
+  player: {fileID: 0}
+  damageAmount: 2
+  enemyHealth: 3
+  enemyHit: 0
+  justHit: 1
+  hitColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1001 &52975363
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48173,9 +48193,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerScript: {fileID: 1823494852}
   player: {fileID: 1823494850}
+  damageAmount: 1
+  enemyHealth: 3
   enemyHit: 0
   justHit: 1
-  enemyHealth: 3
   hitColor: {r: 1, g: 0.33490568, b: 0.33490568, a: 1}
 --- !u!135 &742673637
 SphereCollider:
@@ -59527,9 +59548,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerScript: {fileID: 1823494852}
   player: {fileID: 1823494850}
+  damageAmount: 1
+  enemyHealth: 3
   enemyHit: 0
   justHit: 1
-  enemyHealth: 3
   hitColor: {r: 1, g: 0.33490568, b: 0.33490568, a: 1}
 --- !u!135 &781325385
 SphereCollider:
@@ -149725,6 +149747,7 @@ GameObject:
   - component: {fileID: 1825526011}
   - component: {fileID: 1825526010}
   - component: {fileID: 1825526009}
+  - component: {fileID: 1825526014}
   m_Layer: 0
   m_Name: SlimeTest
   m_TagString: Untagged
@@ -149766,7 +149789,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -149833,12 +149856,31 @@ Transform:
   m_GameObject: {fileID: 1825526008}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 81.5, y: -8.145, z: -19.2}
+  m_LocalPosition: {x: 63.8, y: -8.145, z: -34.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1825526014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1825526008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f6abcceb71d694aaeaf48d3ff2487f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerScript: {fileID: 0}
+  player: {fileID: 0}
+  damageAmount: 1
+  enemyHealth: 3
+  enemyHit: 0
+  justHit: 1
+  hitColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &1828990486 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 27b197ff103cc9b41aae07b677ec1377, type: 3}
@@ -156048,6 +156090,7 @@ GameObject:
   - component: {fileID: 1883171172}
   - component: {fileID: 1883171171}
   - component: {fileID: 1883171175}
+  - component: {fileID: 1883171176}
   m_Layer: 0
   m_Name: BatTest
   m_TagString: Untagged
@@ -156070,7 +156113,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -156137,7 +156180,7 @@ Transform:
   m_GameObject: {fileID: 1883171169}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 76.8, y: -8.145, z: -19}
+  m_LocalPosition: {x: 89, y: -8.145, z: -18.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -156168,6 +156211,25 @@ MonoBehaviour:
   waypointRadius: 0.2
   timeToTarget: 0.25
   turnSpeed: 360
+--- !u!114 &1883171176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1883171169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f6abcceb71d694aaeaf48d3ff2487f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerScript: {fileID: 0}
+  player: {fileID: 0}
+  damageAmount: 1
+  enemyHealth: 3
+  enemyHit: 0
+  justHit: 1
+  hitColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &1884081648
 GameObject:
   m_ObjectHideFlags: 0
