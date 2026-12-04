@@ -29,16 +29,19 @@ public class ItemPickup : MonoBehaviour
             if (keyItem)
             {
                 playerScript.keyItems.Add(itemID);
+                //playerScript.PlayPickupSound();
                 Destroy(gameObject);
             }
             else{
                 playerScript.inventory.Add(itemID);
                 playerScript.heldItem = itemID;
+                //playerScript.PlayPickupSound();
                 Destroy(gameObject);
             }
         }
         else if(other.tag == "Player"&& weaponID != 0){
             playerScript.weapon = weaponID;
+            //playerScript.PlayPickupSound();
             Destroy(gameObject);
         }
     }

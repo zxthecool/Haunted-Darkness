@@ -40,30 +40,42 @@ public class GameUI : MonoBehaviour
                 itemUI.GetChild(1).gameObject.SetActive(false);
                 itemUI.GetChild(2).gameObject.SetActive(false);
                 itemUI.GetChild(3).gameObject.SetActive(false);
+                itemUI.GetChild(4).gameObject.SetActive(false);
             break;
             case 1:
                 itemUI.GetChild(0).gameObject.SetActive(true);
                 itemUI.GetChild(1).gameObject.SetActive(false);
                 itemUI.GetChild(2).gameObject.SetActive(false);
                 itemUI.GetChild(3).gameObject.SetActive(false);
+                itemUI.GetChild(4).gameObject.SetActive(false);
             break;
             case 2:
                 itemUI.GetChild(0).gameObject.SetActive(false);
                 itemUI.GetChild(1).gameObject.SetActive(true);
                 itemUI.GetChild(2).gameObject.SetActive(false);
                 itemUI.GetChild(3).gameObject.SetActive(false);
+                itemUI.GetChild(4).gameObject.SetActive(false);
             break;
             case 3:
                 itemUI.GetChild(0).gameObject.SetActive(false);
                 itemUI.GetChild(1).gameObject.SetActive(false);
                 itemUI.GetChild(2).gameObject.SetActive(true);
                 itemUI.GetChild(3).gameObject.SetActive(false);
+                itemUI.GetChild(4).gameObject.SetActive(false);
             break;
             case 4:
                 itemUI.GetChild(0).gameObject.SetActive(false);
                 itemUI.GetChild(1).gameObject.SetActive(false);
                 itemUI.GetChild(2).gameObject.SetActive(false);
                 itemUI.GetChild(3).gameObject.SetActive(true);
+                itemUI.GetChild(4).gameObject.SetActive(false);
+            break;
+            case 5:
+                itemUI.GetChild(0).gameObject.SetActive(false);
+                itemUI.GetChild(1).gameObject.SetActive(false);
+                itemUI.GetChild(2).gameObject.SetActive(false);
+                itemUI.GetChild(3).gameObject.SetActive(false);
+                itemUI.GetChild(4).gameObject.SetActive(true);
             break;
         }
         /*
@@ -184,21 +196,37 @@ public class GameUI : MonoBehaviour
             break;
             
             case 3:
+                healthBar.GetChild(0).gameObject.SetActive(true);
+                healthBar.GetChild(1).gameObject.SetActive(true);
+                healthBar.GetChild(2).gameObject.SetActive(true);
+
                 healthBar.GetChild(6).gameObject.SetActive(false);
                 healthBar.GetChild(7).gameObject.SetActive(false);
                 healthBar.GetChild(8).gameObject.SetActive(false);
             break;
             case 4:
+                healthBar.GetChild(0).gameObject.SetActive(true);
+                healthBar.GetChild(1).gameObject.SetActive(true);
+                healthBar.GetChild(2).gameObject.SetActive(true);
+
                 healthBar.GetChild(6).gameObject.SetActive(true);
                 healthBar.GetChild(7).gameObject.SetActive(false);
                 healthBar.GetChild(8).gameObject.SetActive(false);
                 break;
             case 5:
+                healthBar.GetChild(0).gameObject.SetActive(true);
+                healthBar.GetChild(1).gameObject.SetActive(true);
+                healthBar.GetChild(2).gameObject.SetActive(true);
+
                 healthBar.GetChild(6).gameObject.SetActive(true);
                 healthBar.GetChild(7).gameObject.SetActive(true);
                 healthBar.GetChild(8).gameObject.SetActive(false);
                 break;
             case 6:
+                healthBar.GetChild(0).gameObject.SetActive(true);
+                healthBar.GetChild(1).gameObject.SetActive(true);
+                healthBar.GetChild(2).gameObject.SetActive(true);
+
                 healthBar.GetChild(6).gameObject.SetActive(true);
                 healthBar.GetChild(7).gameObject.SetActive(true);
                 healthBar.GetChild(8).gameObject.SetActive(true);

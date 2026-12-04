@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using UnityEngine.Animations;
+using System.Data.Common;
 //using System.Numerics;
 
 public class playerMovement : MonoBehaviour
@@ -44,6 +46,11 @@ public class playerMovement : MonoBehaviour
     private int storedPlayerHealth;
     private int storedPlayerMaxHealth;
     private bool mouseCooldown;
+    public bool mouseArea;
+
+
+
+    public GameObject bombObject;
 
     private Vector3 currentPos;
 
@@ -75,6 +82,7 @@ public class playerMovement : MonoBehaviour
             mouseLook();
             IframeCheck();
             itemChange();
+            mouseAreaCheck();
             itemUseCheck();
             Attack();
         }
@@ -164,10 +172,10 @@ public class playerMovement : MonoBehaviour
 
                 case 4: //Mouse Amulet
                     if(!mouse && !mouseCooldown){
-
                         storedPlayerHealth = playerHealth;
                         storedPlayerMaxHealth = maxPlayerHealth;
                         mouse = true;
+                        conn.stepOffset = .001f;
                         float mouseScale = .05f;
                         transform.localScale = new UnityEngine.Vector3(mouseScale, mouseScale, mouseScale);
                         playerHealth = 1;
@@ -175,15 +183,28 @@ public class playerMovement : MonoBehaviour
                         mouseCooldown = true;
                         Invoke("mouseRefresh", 4);
                     }
-                    else if(!mouseCooldown)
+                    else if(!mouseCooldown && !mouseArea)
                     {
                         playerHealth = storedPlayerHealth;
                         maxPlayerHealth = storedPlayerMaxHealth;
                         transform.localScale = playerScale;
                         mouse = false;
                         mouseCooldown = true;
+                        conn.stepOffset = .03f;
                         Invoke("mouseRefresh", 4);
                     }
+                break;
+
+                case 5: //bomb
+                if(bombObject != null){
+                    var bombScript = bombObject.GetComponent<placedBomb>();
+                    if(bombScript.placed == false){
+                        bombObject.SetActive(true);
+                        bombScript.placed = true;
+                        //bombObject.GetComponent<PositionConstraint>().constraintActive = false;
+                    }
+                }
+
                 break;
 
                 default:
@@ -196,8 +217,20 @@ public class playerMovement : MonoBehaviour
         mouseCooldown = false;
     }
 
+    void mouseAreaCheck()
+    {
+        if (mouseArea)
+        {
+            speed = .5f;
+        }
+        else
+        {
+            speed = 6;
+        }
+    }
+
     void itemChange(){
-        if(Input.mouseScrollDelta.y != 0 && heldItem != 0){    //Input.GetAxis("Change Item") != prevScroll
+        if(Input.mouseScrollDelta.y != 0 && heldItem != 0 && !mouse){    //Input.GetAxis("Change Item") != prevScroll
             int itemInd = inventory.IndexOf(heldItem);
             int change = Math.Sign(Input.mouseScrollDelta.y);
             //print(change);
@@ -211,6 +244,10 @@ public class playerMovement : MonoBehaviour
                 heldItem = inventory[itemInd + change];
             }
             prevScroll = Input.GetAxis("Change Item");
+        }
+        else if (mouse)
+        {
+            heldItem = 4;
         }
          //Input.mouseScrollDelta.y
     }
@@ -354,6 +391,7 @@ public class playerMovement : MonoBehaviour
             {
                 maxPlayerHealth = 0;
             }
+
         }
     }
 
