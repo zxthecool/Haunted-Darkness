@@ -14,39 +14,48 @@ public class AStarPathfinding : MonoBehaviour
     private Vector3 origin;
     private float gridY;
 
-    // Creates the grid and marks the obstacles as unwalkable
+    // Creates the grid and checks which cells have Mansion floor
     void CreateGrid()
-{
-    Bounds bounds = ground.GetComponent<Collider>().bounds;
-
-    origin = bounds.min;
-    gridY = bounds.max.y;
-
-    width = Mathf.FloorToInt(bounds.size.x / cellSize);
-    height = Mathf.FloorToInt(bounds.size.z / cellSize);
-
-    blocked = new bool[width, height];
-
-    for (int x = 0; x < width; x++)
     {
-        for (int z = 0; z < height; z++)
+        Bounds bounds = ground.GetComponent<Collider>().bounds;
+
+        origin = bounds.min;
+        gridY = bounds.max.y;
+
+        width = Mathf.FloorToInt(bounds.size.x / cellSize);
+        height = Mathf.FloorToInt(bounds.size.z / cellSize);
+
+        blocked = new bool[width, height];
+
+        for (int x = 0; x < width; x++)
         {
-            Vector3 point = GridToWorld(new Vector2Int(x, z));
-
-            Vector3 bottom = point + Vector3.up * (characterRadius + 0.05f);
-            Vector3 top = point + Vector3.up * 1.5f;
-
-            Collider[] nearbyColliders =
-                Physics.OverlapCapsule(bottom, top, characterRadius);
-
-            foreach (Collider nearbyCollider in nearbyColliders)
+            for (int z = 0; z < height; z++)
             {
-                if (nearbyCollider.CompareTag("Wall"))
+                Vector3 point =
+                    GridToWorld(new Vector2Int(x, z));
+
+                // checks every object underneath this grid cell
+                RaycastHit[] floorHits = Physics.RaycastAll(
+                    point + Vector3.up * 10f,
+                    Vector3.down,
+                    30f,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore
+                );
+
+                bool hasMansionFloor = false;
+
+                foreach (RaycastHit hit in floorHits)
                 {
-                    blocked[x, z] = true;
+                if (hit.collider.CompareTag("Wall"))
+                {
+                    hasMansionFloor = true;
                     break;
                 }
             }
+
+            // cells without Mansion floor cannot be used
+            blocked[x, z] = !hasMansionFloor;
         }
     }
 }
