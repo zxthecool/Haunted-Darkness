@@ -56,6 +56,8 @@ public class playerMovement : MonoBehaviour
     public AudioClip jumpSound;
     public AudioClip swordSwipeSound;
     public AudioClip itemPickupSound;
+    public AudioClip damageSound;
+    public AudioClip deathSound;
     public float footstepInterval = 0.45f;
     private float footstepTimer;
 
@@ -357,6 +359,7 @@ public class playerMovement : MonoBehaviour
     void deathRespawn(){
         //GetComponent<playerMovement>().enabled = false;
         //GetComponent<MeshRenderer>().enabled = false;
+        PlayDeathSound();
         
         currentPos = transform.position;
         conn.enabled = false;
@@ -420,6 +423,22 @@ void PlaySwordSound()
     if (sfxSource != null && swordSwipeSound != null)
     {
         sfxSource.PlayOneShot(swordSwipeSound);
+    }
+}
+
+public void PlayDamageSound()
+{
+    if (sfxSource != null && damageSound != null)
+    {
+        sfxSource.PlayOneShot(damageSound);
+    }
+}
+
+public void PlayDeathSound()
+{
+    if (sfxSource != null && deathSound != null)
+    {
+        sfxSource.PlayOneShot(deathSound);
     }
 }
 

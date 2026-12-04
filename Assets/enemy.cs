@@ -5,6 +5,9 @@ public class enemy : MonoBehaviour
     public playerMovement playerScript;
     public GameObject player;
 
+    public AudioSource enemyAudioSource;
+    public AudioClip enemyHitSound;
+
     public int damageAmount = 1;
     public int enemyHealth = 3;
 
@@ -17,6 +20,10 @@ public class enemy : MonoBehaviour
     void Start()
     {
         particle = GetComponent<ParticleSystem>();
+        if (enemyAudioSource == null)
+        {
+            enemyAudioSource = GetComponent<AudioSource>();
+        }
     }
 
     void Update()
@@ -26,7 +33,6 @@ public class enemy : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log(gameObject.name + " touched " + other.name);
         // damages the player when the enemy touches them
         if (other.CompareTag("Player"))
         {
@@ -46,8 +52,11 @@ public class enemy : MonoBehaviour
                 );
 
                 playerScript.playerHealth -= damageAmount;
-                Debug.Log("Damage: " + damageAmount +
-                " Health left: " + playerScript.playerHealth);
+                if (playerScript.playerHealth > 0)
+                {
+                    playerScript.PlayDamageSound();
+                }
+
                 playerScript.playerHit = true;
             }
         }
@@ -57,6 +66,11 @@ public class enemy : MonoBehaviour
         {
             enemyHealth -= 1;
             enemyHit = true;
+
+            if(enemyAudioSource !=null && enemyHitSound != null)
+            {
+                enemyAudioSource.PlayOneShot(enemyHitSound);
+            }
 
             if (particle != null)
             {
