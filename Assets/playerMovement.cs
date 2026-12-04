@@ -22,11 +22,25 @@ public class playerMovement : MonoBehaviour
     public bool attackRefresh;
     public int weapon = 0;
 
+    [Header("Sound Effects")]
+    public AudioSource sfxSource;
+    public AudioClip footstepSound;
+    public AudioClip jumpSound;
+    public AudioClip swordSwipeSound;
+    public AudioClip itemPickupSound;
+    public float footstepInterval = 0.45f;
+    private float footstepTimer;
+
     // Start is called before the first frame update
     void Start()
     {
         conn = GetComponent<CharacterController>();
         mainCam = Camera.main;
+        
+        if(sfxSource == null)
+        {
+            sfxSource = GetComponent<AudioSource>();
+        }
     }
 
     // Update is called once per frame
@@ -36,6 +50,7 @@ public class playerMovement : MonoBehaviour
         mouseLook();
         IframeCheck();
         Attack();
+        HandleFootsteps();
     }
 
     void mouseLook(){
@@ -51,10 +66,23 @@ public class playerMovement : MonoBehaviour
     }
 
     void Attack(){
-        if(Input.GetButtonDown("Fire1") && !attackRefresh && weapon != 0){
-            attackRefresh = true;
-            transform.GetChild(1).gameObject.SetActive(true);
-            Invoke("atkRefresh", .5f);
+    if (Input.GetButtonDown("Fire1") && !attackRefresh && weapon != 0){
+        Debug.Log("Sword attack detected");
+
+        attackRefresh = true;
+        transform.GetChild(1).gameObject.SetActive(true);
+
+        if (sfxSource != null && swordSwipeSound != null)
+        {
+            sfxSource.PlayOneShot(swordSwipeSound, 1f);
+            Debug.Log("Sword sound played");
+        }
+        else
+        {
+            Debug.LogWarning("Sword Audio Source or clip is missing");
+        }
+
+        Invoke("atkRefresh", .5f);
         }
     }
 
@@ -102,6 +130,7 @@ public class playerMovement : MonoBehaviour
             {
                 yspeed = jumpSpeed;
                 isGrounded = false;
+                PlayJumpSound();
             }
         }
 
@@ -132,5 +161,60 @@ public class playerMovement : MonoBehaviour
         justHit = true;
         GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
         transform.GetChild(2).gameObject.SetActive(false);
+    }
+
+
+    public void PlayPickupSound()
+{
+    if (sfxSource != null && itemPickupSound != null)
+    {
+        sfxSource.PlayOneShot(itemPickupSound);
+    }
+}
+
+void PlayJumpSound()
+{
+    if (sfxSource != null && jumpSound != null)
+    {
+        sfxSource.PlayOneShot(jumpSound);
+    }
+}
+
+void PlaySwordSound()
+{
+    if (sfxSource != null && swordSwipeSound != null)
+    {
+        sfxSource.PlayOneShot(swordSwipeSound);
+    }
+}
+
+void HandleFootsteps()
+{
+    Vector3 horizontalVelocity = new Vector3(
+        conn.velocity.x,
+        0,
+        conn.velocity.z
+    );
+
+    bool isWalking = conn.isGrounded && horizontalVelocity.magnitude > 0.1f;
+
+    if (isWalking)
+    {
+        footstepTimer -= Time.deltaTime;
+
+        if (footstepTimer <= 0f)
+        {
+            if (sfxSource != null && footstepSound != null)
+            {
+                sfxSource.PlayOneShot(footstepSound);
+            }
+
+            footstepTimer = footstepInterval;
+         }
+        }
+    else
+        {
+        footstepTimer = 0f;
+        }
     }
 }
