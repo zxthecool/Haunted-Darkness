@@ -6,22 +6,25 @@ public class HealthPickup : MonoBehaviour
 {
     public playerMovement playerScript;
     public GameObject player;
+    public bool extraHeart;
     // Start is called before the first frame update
     void Start()
     {
-        playerScript = player.GetComponent<playerMovement>();
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
+        //playerScript = player.GetComponent<playerMovement>();
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if(other.tag == "Player"){
-            if(playerScript.playerHealth < 3){
+            player = other.gameObject;
+            playerScript = player.GetComponent<playerMovement>();
+
+            if (extraHeart)
+            {
+                playerScript.maxPlayerHealth += 1;
+                playerScript.playerHealth = playerScript.maxPlayerHealth;
+            }
+            else if(playerScript.playerHealth < playerScript.maxPlayerHealth){
                 playerScript.playerHealth += 1;
             }
             Destroy(gameObject);

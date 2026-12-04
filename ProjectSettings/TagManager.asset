@@ -5,6 +5,12 @@ TagManager:
   serializedVersion: 2
   tags:
   - attack
+  - deathPlane
+  - grapplePoint
+  - Lock
+  - mouseHole
+  - Wall
+  - Explode
   layers:
   - Default
   - TransparentFX

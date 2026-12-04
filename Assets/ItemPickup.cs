@@ -8,6 +8,8 @@ public class ItemPickup : MonoBehaviour
     public GameObject player;
     public int itemID;
     public int weaponID;
+    public bool keyItem;
+
 
     // Start is called before the first frame update
     void Start()
@@ -24,10 +26,18 @@ public class ItemPickup : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if(other.tag == "Player" && weaponID == 0){
-            playerScript.inventory.Add(itemID);
-            playerScript.heldItem = itemID;
-            playerScript.PlayPickupSound();
-            Destroy(gameObject);
+            if (keyItem)
+            {
+                playerScript.keyItems.Add(itemID);
+                playerScript.PlayPickupSound();
+                Destroy(gameObject);
+            }
+            else{
+                playerScript.inventory.Add(itemID);
+                playerScript.heldItem = itemID;
+                playerScript.PlayPickupSound();
+                Destroy(gameObject);
+            }
         }
         else if(other.tag == "Player"&& weaponID != 0){
             playerScript.weapon = weaponID;

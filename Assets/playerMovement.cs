@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
+//using System.Numerics;
 
 public class playerMovement : MonoBehaviour
 {
@@ -12,15 +14,41 @@ public class playerMovement : MonoBehaviour
     public bool isGrounded;
     public bool doubleJump;
     private Camera mainCam;
+    private Vector3 CamRotation;
 
+    public int maxPlayerHealth;
     public int playerHealth = 3;
     public float playerStamina = 10;
     public bool playerHit = false;
     public bool justHit = true;
     public int heldItem = 0;
     public List<int> inventory = new List<int>{};
+    public List<int> keyItems = new List<int>{};
     public bool attackRefresh;
     public int weapon = 0;
+    private float prevScroll;
+    private float fadeIn;
+
+    private bool sinking;
+    public Renderer screenFX;
+    private float deathAnim;
+
+    private Animator animator;
+
+    private GameObject grappleObject;
+    private RaycastHit hit;
+    private bool animGrapple = false;
+
+    public bool mouse;
+    private Vector3 playerScale;
+    private int storedPlayerHealth;
+    private int storedPlayerMaxHealth;
+    private bool mouseCooldown;
+
+    private Vector3 currentPos;
+
+    public Vector3 startPos;
+
 
     [Header("Sound Effects")]
     public AudioSource sfxSource;
@@ -41,16 +69,165 @@ public class playerMovement : MonoBehaviour
         {
             sfxSource = GetComponent<AudioSource>();
         }
+        prevScroll = Input.mouseScrollDelta.y;
+        startPos = transform.position;
+        CamRotation = Vector3.zero;
+        screenFX = transform.GetChild(2).GetComponent<Renderer>();
+        fadeIn = 0.0f;
+        deathAnim = 1.5f;
+        grappleObject = transform.GetChild(3).gameObject;
+        animator = GetComponent<Animator>();
+        playerScale = transform.localScale;
     }
 
     // Update is called once per frame
     void Update()
     {
-        Movement();
-        mouseLook();
-        IframeCheck();
-        Attack();
-        HandleFootsteps();
+        GrappleAnim();
+        if(conn.enabled){
+            Movement();
+            mouseLook();
+            IframeCheck();
+            itemChange();
+            itemUseCheck();
+            Attack();
+            HandleFootsteps();
+        }
+        else if (sinking){
+            fadeIn = Mathf.Lerp(fadeIn, 1.0f, Time.deltaTime * 2.0f);
+            screenFX.material.SetColor("_Color", new Color(0f, 0f, 0f, fadeIn));
+            //material.SetColor("_EmissionColor", new Color(1f, 0.1650943, 0.1650943, fadeIn));
+            transform.position = Vector3.Lerp(transform.position, new Vector3(currentPos.x,currentPos.y - deathAnim,currentPos.z), Time.deltaTime);
+            Vector3 targetRotation = new Vector3(-75,0,0);
+            mainCam.transform.localRotation = Quaternion.Lerp(mainCam.transform.localRotation, Quaternion.Euler(targetRotation.x, targetRotation.y, targetRotation.z), Time.deltaTime);
+            //mainCam.transform.rotation = Quaternion.Lerp(mainCam.transform.rotation, Quaternion.Euler(-75, Quaternion.Euler(mainCam.transform.rotation).y, Quaternion.Euler(mainCam.transform.rotation).z, Time.deltaTime));
+        }
+    }
+
+    private void GrappleAnim()
+    {
+        if(animGrapple){
+            if (hit.collider != null && hit.collider.tag == "grapplePoint" && grappleObject.activeSelf == true)
+            {
+                conn.enabled = false;
+                transform.position = Vector3.Lerp(transform.position, hit.point, Time.deltaTime * 4.0f);
+                if(Vector3.Distance(transform.position, hit.point) < .3f)
+                {
+                    animGrapple = false;
+                    conn.enabled = true;
+                }
+            }
+        }
+        //else{conn.enabled = true;}
+    }
+
+    void itemUseCheck(){
+        if(heldItem == 2){ //logic for grapple hook indicator
+            //Vector3 mousePos = Input.mousePosition;
+            //Ray ray = mainCam.ScreenPointToRay(Input.mousePosition);
+
+            //hit.collider.tag == "sometag";
+            //grappleObject.transform.position - transform.position
+            Physics.Raycast(transform.position, transform.forward, out hit, 10.0f);
+
+            
+            if (hit.collider != null && hit.collider.tag == "grapplePoint")
+            {
+                grappleObject.SetActive(true);
+                //Vector3 localPos = transform.InverseTransformPoint(hit.point.x, hit.point.y, hit.point.z);
+                //localPos.z -= .5f;
+                grappleObject.transform.position = hit.point;     
+            }
+            else
+            {
+                grappleObject.SetActive(false);
+            }
+        }
+        else{grappleObject.SetActive(false);}
+
+        if(Input.GetButtonDown("Use Item")){
+            switch (heldItem)
+            {
+                case 0: //Empty hand, does nothing
+                break;
+
+                case 1: //jump feather, handled in Movement()
+                
+                break;
+
+                case 2: //Grappling hook
+                //detect if ray has hit the plane
+                //if (plane.Raycast(ray, out hit, 100.0f)){
+                    //move target to clicked point on plane
+                //    targetTransform.position = new Vector3(hit.point.x, hit.point.y + .5f, hit.point.z);
+                //} 
+                if (hit.collider != null && hit.collider.tag == "grapplePoint")  animGrapple = true;
+                break;
+
+                case 3: //Apple
+                if(playerHealth < maxPlayerHealth){
+                    playerHealth += 1;
+                    inventory.Remove(3);
+                    if(inventory.Count != 0){
+                        heldItem = inventory[0];
+                    }
+                    else{
+                        heldItem = 0;
+                    }
+                }
+                break;
+
+                case 4: //Mouse Amulet
+                    if(!mouse && !mouseCooldown){
+
+                        storedPlayerHealth = playerHealth;
+                        storedPlayerMaxHealth = maxPlayerHealth;
+                        mouse = true;
+                        float mouseScale = .05f;
+                        transform.localScale = new UnityEngine.Vector3(mouseScale, mouseScale, mouseScale);
+                        playerHealth = 1;
+                        maxPlayerHealth = 1;
+                        mouseCooldown = true;
+                        Invoke("mouseRefresh", 4);
+                    }
+                    else if(!mouseCooldown)
+                    {
+                        playerHealth = storedPlayerHealth;
+                        maxPlayerHealth = storedPlayerMaxHealth;
+                        transform.localScale = playerScale;
+                        mouse = false;
+                        mouseCooldown = true;
+                        Invoke("mouseRefresh", 4);
+                    }
+                break;
+
+                default:
+                break;
+            }
+        }
+    }
+    void mouseRefresh()
+    {
+        mouseCooldown = false;
+    }
+
+    void itemChange(){
+        if(Input.mouseScrollDelta.y != 0 && heldItem != 0){    //Input.GetAxis("Change Item") != prevScroll
+            int itemInd = inventory.IndexOf(heldItem);
+            int change = Math.Sign(Input.mouseScrollDelta.y);
+            //print(change);
+            if(itemInd == inventory.Count - 1 && change == 1){
+                heldItem = inventory[0];
+            }
+            else if(itemInd == 0 && change == -1){
+                heldItem = inventory[inventory.Count - 1];
+            }
+            else{
+                heldItem = inventory[itemInd + change];
+            }
+            prevScroll = Input.GetAxis("Change Item");
+        }
+         //Input.mouseScrollDelta.y
     }
 
     void mouseLook(){
@@ -66,29 +243,19 @@ public class playerMovement : MonoBehaviour
     }
 
     void Attack(){
-    if (Input.GetButtonDown("Fire1") && !attackRefresh && weapon != 0){
-        Debug.Log("Sword attack detected");
-
-        attackRefresh = true;
-        transform.GetChild(1).gameObject.SetActive(true);
-
-        if (sfxSource != null && swordSwipeSound != null)
-        {
-            sfxSource.PlayOneShot(swordSwipeSound, 1f);
-            Debug.Log("Sword sound played");
-        }
-        else
-        {
-            Debug.LogWarning("Sword Audio Source or clip is missing");
-        }
-
-        Invoke("atkRefresh", .5f);
+        if(Input.GetButtonDown("Attack") && !attackRefresh && weapon != 0){
+            animator.Play("Attack");
+            attackRefresh = true;
+            transform.GetChild(1).gameObject.SetActive(true);
+            PlaySwordSound();
+            Invoke("atkRefresh", .5f);
         }
     }
 
     void atkRefresh(){
         attackRefresh = false;
         transform.GetChild(1).gameObject.SetActive(false);
+        
     }
 
     void Movement(){
@@ -109,10 +276,10 @@ public class playerMovement : MonoBehaviour
         moveDirection = Vector3.ClampMagnitude(skewedInput, 1f);
 
         conn.SimpleMove(moveDirection * magnitude * speed);
-
+        
         yspeed += Physics.gravity.y * Time.deltaTime;
         
-        if (Input.GetButtonDown("Jump"))
+        if (Input.GetButtonDown("Jump") && heldItem == 1)
         {
             yspeed = -0.5f;
         }
@@ -126,7 +293,7 @@ public class playerMovement : MonoBehaviour
         {
             yspeed = -0.5f;
             isGrounded = true;
-            if (Input.GetButtonDown("Jump"))
+            if (Input.GetButtonDown("Jump") && heldItem == 1)
             {
                 yspeed = jumpSpeed;
                 isGrounded = false;
@@ -144,15 +311,80 @@ public class playerMovement : MonoBehaviour
     void IframeCheck()
     {
         if(playerHealth <= 0){
-            Destroy(gameObject);
+            deathAnim = .4f;
+            deathRespawn();
         }
         if (playerHit && justHit)
         {
-            transform.GetChild(2).gameObject.SetActive(true);
+            screenFX.gameObject.SetActive(true);
             Invoke("colRefresh", 1);
             justHit = false;
             //Invoke("flash", .5f);
         }
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        //if(other.tag == "deathPlane" && playerHealth == 0)death();
+        if(other.tag == "deathPlane"){
+            deathAnim = 1.5f;
+            deathRespawn();
+        }
+        if(other.tag == "grapplePoint")
+        {
+            animGrapple = false;
+            conn.enabled = true;
+        }
+    }
+
+    void death()
+    {
+        //playerHealth = 0;
+        //GetComponents<AudioSource>()[6].Play();
+        GetComponent<playerMovement>().enabled = false;
+        GetComponent<MeshRenderer>().enabled = false;
+        Invoke("death2",1);
+    }
+
+    void death2()
+    {
+        GetComponent<MeshRenderer>().enabled = true;
+        transform.position = startPos;
+        //playerHealth = 6;
+        GetComponent<playerMovement>().enabled = true;
+    }
+
+    void deathRespawn(){
+        //GetComponent<playerMovement>().enabled = false;
+        //GetComponent<MeshRenderer>().enabled = false;
+        
+        currentPos = transform.position;
+        conn.enabled = false;
+        sinking = true;
+        screenFX.gameObject.SetActive(true);
+        screenFX.material.SetColor("_EmissionColor", new Color(0f, 0f, 0f, 0.0f));
+
+        if(playerHealth != 0){
+            Invoke("deathRespawn2", 2);
+        }
+        else{
+            if (mouse)
+            {
+                maxPlayerHealth = 0;
+            }
+        }
+    }
+
+    void deathRespawn2(){
+        sinking = false;
+        transform.position = startPos;
+        conn.enabled = true;
+        screenFX.gameObject.SetActive(false);
+
+        GetComponent<MeshRenderer>().enabled = true;
+        GetComponent<playerMovement>().enabled = true;
+        mainCam.transform.localRotation = Quaternion.Euler(CamRotation);
+        fadeIn = 0.0f;
     }
 
     void colRefresh()
@@ -160,7 +392,10 @@ public class playerMovement : MonoBehaviour
         playerHit = false; 
         justHit = true;
         GetComponent<Renderer>().material.SetColor("_Color", new Color(1f, 1f, 1f, 1.0f));
-        transform.GetChild(2).gameObject.SetActive(false);
+        
+        if(playerHealth != 0){
+            screenFX.gameObject.SetActive(false);
+        }
     }
 
 
