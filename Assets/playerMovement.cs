@@ -2,7 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
-//using System.Numerics;
+using UnityEngine.Animations;
+using System.Runtime.CompilerServices;
+//using System.Diagnostics;
 
 public class playerMovement : MonoBehaviour
 {
@@ -42,9 +44,14 @@ public class playerMovement : MonoBehaviour
 
     public bool mouse;
     private Vector3 playerScale;
-    private int storedPlayerHealth;
-    private int storedPlayerMaxHealth;
+    public int storedPlayerHealth;
+    public int storedPlayerMaxHealth;
     private bool mouseCooldown;
+    public bool mouseArea;
+
+
+
+    public GameObject bombObject;
 
     private Vector3 currentPos;
 
@@ -92,6 +99,7 @@ public class playerMovement : MonoBehaviour
             mouseLook();
             IframeCheck();
             itemChange();
+            mouseAreaCheck();
             itemUseCheck();
             Attack();
             HandleFootsteps();
@@ -182,26 +190,39 @@ public class playerMovement : MonoBehaviour
 
                 case 4: //Mouse Amulet
                     if(!mouse && !mouseCooldown){
-
                         storedPlayerHealth = playerHealth;
                         storedPlayerMaxHealth = maxPlayerHealth;
                         mouse = true;
+                        conn.stepOffset = .001f;
                         float mouseScale = .05f;
                         transform.localScale = new UnityEngine.Vector3(mouseScale, mouseScale, mouseScale);
                         playerHealth = 1;
                         maxPlayerHealth = 1;
                         mouseCooldown = true;
-                        Invoke("mouseRefresh", 4);
+                        Invoke("mouseRefresh", 3);
                     }
-                    else if(!mouseCooldown)
+                    else if(!mouseCooldown && !mouseArea)
                     {
                         playerHealth = storedPlayerHealth;
                         maxPlayerHealth = storedPlayerMaxHealth;
                         transform.localScale = playerScale;
                         mouse = false;
                         mouseCooldown = true;
-                        Invoke("mouseRefresh", 4);
+                        conn.stepOffset = .03f;
+                        Invoke("mouseRefresh", 3);
                     }
+                break;
+
+                case 5: //bomb
+                if(bombObject != null){
+                    var bombScript = bombObject.GetComponent<placedBomb>();
+                    if(bombScript.placed == false){
+                        bombObject.SetActive(true);
+                        bombScript.placed = true;
+                        //bombObject.GetComponent<PositionConstraint>().constraintActive = false;
+                    }
+                }
+
                 break;
 
                 default:
@@ -214,10 +235,49 @@ public class playerMovement : MonoBehaviour
         mouseCooldown = false;
     }
 
+    void mouseAreaCheck()
+    {
+        if (mouseArea)
+        {
+            speed = .5f;
+        }
+        else
+        {
+            speed = 6;
+        }
+    }
+
     void itemChange(){
-        if(Input.mouseScrollDelta.y != 0 && heldItem != 0){    //Input.GetAxis("Change Item") != prevScroll
+        if(Input.mouseScrollDelta.y != 0 && heldItem != 0 && !mouse || Input.GetAxis("Change Item") != 0 && Input.GetButtonDown("Change Item") && heldItem != 0 && !mouse){    //Input.GetAxis("Change Item") != prevScroll
             int itemInd = inventory.IndexOf(heldItem);
             int change = Math.Sign(Input.mouseScrollDelta.y);
+
+            /*
+            //check if there is another of the same held item
+            List<int> flippedList = new List<int>{};
+            inventory.CopyTo(flippedList);
+            flippedList.Remove(itemInd);
+            if(flippedList.IndexOf(heldItem) != -1)
+            {
+                if(itemInd == inventory.Count - 1 && change == 1){
+                    heldItem = inventory[0];
+                }
+                else if(itemInd == 0 && change == -1){
+                    heldItem = inventory[inventory.Count - 1];
+                }
+                else{
+                    heldItem = inventory[itemInd + change];
+                }
+
+                return null;
+            }*/
+
+            if(Input.GetAxis("Change Item") != 0 && Input.GetButtonDown("Change Item"))
+            {
+                change = Math.Sign(Input.GetAxis("Change Item"));
+                //Debug.Log(change);
+            }
+
             //print(change);
             if(itemInd == inventory.Count - 1 && change == 1){
                 heldItem = inventory[0];
@@ -229,6 +289,10 @@ public class playerMovement : MonoBehaviour
                 heldItem = inventory[itemInd + change];
             }
             prevScroll = Input.GetAxis("Change Item");
+        }
+        else if (mouse)
+        {
+            heldItem = 4;
         }
          //Input.mouseScrollDelta.y
     }
@@ -243,10 +307,14 @@ public class playerMovement : MonoBehaviour
         );
 
         transform.Rotate(0,targetMouseDelta.x,0);
+
+        float rightStickDelta = Input.GetAxisRaw("Right Stick Horizontal");
+
+        transform.Rotate(0,rightStickDelta,0);
     }
 
     void Attack(){
-        if(Input.GetButtonDown("Attack") && !attackRefresh && weapon != 0){
+        if(Input.GetButtonDown("Attack") && !attackRefresh && weapon != 0 || Input.GetAxisRaw("Attack") > 0 && !attackRefresh && weapon != 0){
             animator.Play("Attack");
             attackRefresh = true;
             transform.GetChild(1).gameObject.SetActive(true);
@@ -282,10 +350,10 @@ public class playerMovement : MonoBehaviour
         
         yspeed += Physics.gravity.y * Time.deltaTime;
         
-        if (Input.GetButtonDown("Jump") && heldItem == 1)
-        {
-            yspeed = -0.5f;
-        }
+        //if (Input.GetButtonDown("Jump") && inventory.Contains(1))
+        //{
+        //    yspeed = -0.5f;
+        //}
 
         Vector3 vel = moveDirection * magnitude;
         vel.y = yspeed;
@@ -296,7 +364,7 @@ public class playerMovement : MonoBehaviour
         {
             yspeed = -0.5f;
             isGrounded = true;
-            if (Input.GetButtonDown("Jump") && heldItem == 1)
+            if (Input.GetButtonDown("Jump") && inventory.Contains(1))
             {
                 yspeed = jumpSpeed;
                 isGrounded = false;

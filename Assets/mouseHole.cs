@@ -23,6 +23,7 @@ public class mouseHole : MonoBehaviour
                 player.transform.eulerAngles = new Vector3(0, exitHole.rotation.eulerAngles.y, 0);
                 player.GetComponent<CharacterController>().enabled = true;
                 
+                playerScript.mouseArea = false;
                 cooldown = true;
                 Invoke("colRefresh", 2);
             }

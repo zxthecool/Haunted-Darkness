@@ -18,16 +18,29 @@ public class HealthPickup : MonoBehaviour
         if(other.tag == "Player"){
             player = other.gameObject;
             playerScript = player.GetComponent<playerMovement>();
-
-            if (extraHeart)
+            
+            if(!playerScript.mouse){
+                if (extraHeart)
+                {
+                    playerScript.maxPlayerHealth += 1;
+                    playerScript.playerHealth = playerScript.maxPlayerHealth;
+                }
+                else if(playerScript.playerHealth < playerScript.maxPlayerHealth){
+                    playerScript.playerHealth += 1;
+                }
+                Destroy(gameObject);
+            }
+            else 
             {
-                playerScript.maxPlayerHealth += 1;
-                playerScript.playerHealth = playerScript.maxPlayerHealth;
+                if (extraHeart){
+                    playerScript.storedPlayerMaxHealth += 1;
+                    playerScript.storedPlayerHealth = playerScript.storedPlayerMaxHealth;
+                }
+                else if(playerScript.playerHealth < playerScript.maxPlayerHealth){
+                    playerScript.playerHealth += 1;
+                }
+                Destroy(gameObject);
             }
-            else if(playerScript.playerHealth < playerScript.maxPlayerHealth){
-                playerScript.playerHealth += 1;
-            }
-            Destroy(gameObject);
         }
     }
 }
