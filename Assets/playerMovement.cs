@@ -18,6 +18,7 @@ public class playerMovement : MonoBehaviour
 
     public int maxPlayerHealth;
     public int playerHealth = 3;
+    public GameScreenManager screenManager;
     public float playerStamina = 10;
     public bool playerHit = false;
     public bool justHit = true;
@@ -375,8 +376,18 @@ public class playerMovement : MonoBehaviour
             {
                 maxPlayerHealth = 0;
             }
+            Invoke("OpenLoseScreen", 2f);
         }
     }
+
+    void OpenLoseScreen()
+    {
+        if (screenManager != null)
+        {
+        screenManager.ShowLoseScreen();
+        }
+    }
+    
 
     void deathRespawn2(){
         sinking = false;
