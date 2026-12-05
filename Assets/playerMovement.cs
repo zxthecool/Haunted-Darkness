@@ -17,6 +17,7 @@ public class playerMovement : MonoBehaviour
     public bool doubleJump;
     private Camera mainCam;
     private Vector3 CamRotation;
+    private bool isDying = false;
 
     public int maxPlayerHealth;
     public int playerHealth = 3;
@@ -428,6 +429,10 @@ public class playerMovement : MonoBehaviour
     void deathRespawn(){
         //GetComponent<playerMovement>().enabled = false;
         //GetComponent<MeshRenderer>().enabled = false;
+        if(isDying)
+        return;
+
+        isDying = true;
         PlayDeathSound();
         
         currentPos = transform.position;
@@ -436,15 +441,14 @@ public class playerMovement : MonoBehaviour
         screenFX.gameObject.SetActive(true);
         screenFX.material.SetColor("_EmissionColor", new Color(0f, 0f, 0f, 0.0f));
 
-        if(playerHealth != 0){
-            Invoke("deathRespawn2", 2);
-        }
-        else{
-            if (mouse)
-            {
-                maxPlayerHealth = 0;
-            }
+        if (playerHealth <= 0)
+        {
+            playerHealth = 0;
             Invoke("OpenLoseScreen", 2f);
+        }
+        else
+        {
+            Invoke("deathRespawn2", 2f);
         }
     }
 
@@ -467,6 +471,7 @@ public class playerMovement : MonoBehaviour
         GetComponent<playerMovement>().enabled = true;
         mainCam.transform.localRotation = Quaternion.Euler(CamRotation);
         fadeIn = 0.0f;
+        isDying = false;
     }
 
     void colRefresh()
