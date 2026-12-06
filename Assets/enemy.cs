@@ -1,3 +1,5 @@
+using System.Dynamic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class enemy : MonoBehaviour
@@ -7,6 +9,9 @@ public class enemy : MonoBehaviour
 
     public AudioSource enemyAudioSource;
     public AudioClip enemyHitSound;
+    public AudioClip enemyDeathSound;
+    private bool audioCooldown;
+    private bool deathCooldown;
 
     public int damageAmount = 1;
     public int enemyHealth = 3;
@@ -23,12 +28,18 @@ public class enemy : MonoBehaviour
         if (enemyAudioSource == null)
         {
             enemyAudioSource = GetComponent<AudioSource>();
+            enemyAudioSource.volume = .5f;
         }
     }
 
     void Update()
     {
         IframeCheck();
+        if (!audioCooldown && enemyAudioSource != null)
+        {
+            Invoke("playAudio",5 - Random.Range(.01f, 4));
+            audioCooldown = true;
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -62,14 +73,30 @@ public class enemy : MonoBehaviour
         }
 
         // damages the enemy when the sword touches it
-        if (other.CompareTag("attack") && !enemyHit)
+        if (other.tag == "attack" && !enemyHit)
         {
             enemyHealth -= 1;
             enemyHit = true;
 
             if(enemyAudioSource !=null && enemyHitSound != null)
             {
-                enemyAudioSource.PlayOneShot(enemyHitSound);
+                enemyAudioSource.PlayOneShot(enemyHitSound, .5f);
+            }
+
+            if (particle != null)
+            {
+                var main = particle.main;
+                main.startColor = hitColor;
+            }
+        }
+        if (other.CompareTag("Explode") && !enemyHit)
+        {
+            enemyHealth -= 3;
+            enemyHit = true;
+
+            if(enemyAudioSource !=null && enemyHitSound != null)
+            {
+                enemyAudioSource.PlayOneShot(enemyHitSound, .5f);
             }
 
             if (particle != null)
@@ -82,16 +109,26 @@ public class enemy : MonoBehaviour
 
     void IframeCheck()
     {
-        if (enemyHealth <= 0)
+        if (enemyHealth <= 0 && !deathCooldown)
         {
-            Destroy(gameObject);
+            if(enemyAudioSource != null && enemyDeathSound != null){
+                enemyAudioSource.PlayOneShot(enemyDeathSound, .5f);
+            }
+            GetComponent<Collider>().enabled = false;
+            deathCooldown = true;
+            Invoke("death", .8f);
         }
 
         if (enemyHit && justHit)
         {
-            Invoke("colRefresh", 1f);
+            Invoke("colRefresh", .6f);
             justHit = false;
         }
+    }
+
+    void death()
+    {
+        Destroy(gameObject);
     }
 
     void colRefresh()
@@ -104,5 +141,16 @@ public class enemy : MonoBehaviour
             var main = particle.main;
             main.startColor = Color.white;
         }
+    }
+
+    void playAudio()
+    {
+        enemyAudioSource.Play();
+        Invoke("audioRefresh", 2);
+    }
+
+    void audioRefresh()
+    {
+        audioCooldown = false;
     }
 }

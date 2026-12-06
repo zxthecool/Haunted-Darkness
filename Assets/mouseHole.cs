@@ -22,6 +22,8 @@ public class mouseHole : MonoBehaviour
                 //Vector2 xzRot = new Vector2(player.transform.rotation.x, player.transform.rotation.z);
                 player.transform.eulerAngles = new Vector3(0, exitHole.rotation.eulerAngles.y, 0);
                 player.GetComponent<CharacterController>().enabled = true;
+
+                playerScript.PlayMouseHoleSound();
                 
                 playerScript.mouseArea = false;
                 cooldown = true;

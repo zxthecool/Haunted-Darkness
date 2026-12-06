@@ -26,7 +26,7 @@ public class lockedDoor : MonoBehaviour
             player = other.gameObject;
             playerScript = player.GetComponent<playerMovement>();
             contact = true;
-            if (playerScript.keyItems.Contains(doorID) && Input.GetButton("Use Item") && open == false)
+            if (playerScript.keyItems.Contains(doorID) && Input.GetButton("Use Item") && open == false || playerScript.keyItems.Contains(doorID) && Input.GetButton("Attack") && open == false)
             {
                 open = true;
                 openAnim = true;
@@ -38,6 +38,5 @@ public class lockedDoor : MonoBehaviour
         {
             contact = false;
         }
-        
     }
 }

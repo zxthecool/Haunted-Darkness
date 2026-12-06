@@ -23,10 +23,16 @@ public class HealthPickup : MonoBehaviour
                 if (extraHeart)
                 {
                     playerScript.maxPlayerHealth += 1;
+                    playerScript.PlayExtraHealthPickupSound();
                     playerScript.playerHealth = playerScript.maxPlayerHealth;
                 }
                 else if(playerScript.playerHealth < playerScript.maxPlayerHealth){
+                    playerScript.PlayHealthPickupSound();
                     playerScript.playerHealth += 1;
+                }
+                else
+                {
+                    playerScript.PlayHealthPickupSound();
                 }
                 Destroy(gameObject);
             }
@@ -34,10 +40,16 @@ public class HealthPickup : MonoBehaviour
             {
                 if (extraHeart){
                     playerScript.storedPlayerMaxHealth += 1;
+                    playerScript.PlayExtraHealthPickupSound();
                     playerScript.storedPlayerHealth = playerScript.storedPlayerMaxHealth;
                 }
                 else if(playerScript.playerHealth < playerScript.maxPlayerHealth){
+                    playerScript.PlayHealthPickupSound();
                     playerScript.playerHealth += 1;
+                }
+                else
+                {
+                    playerScript.PlayHealthPickupSound();
                 }
                 Destroy(gameObject);
             }

@@ -83,7 +83,7 @@ public class placedBomb : MonoBehaviour
         emi.enabled = true;
         //GetComponent<PositionConstraint>().constraintActive = false;
         //transform.position = player.transform.position;
-        Invoke("Explode", 4);
+        Invoke("Explode", 3);
     }
 
     void Explode()

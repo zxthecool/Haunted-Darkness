@@ -29,7 +29,8 @@ public class ItemPickup : MonoBehaviour
             if (keyItem)
             {
                 playerScript.keyItems.Add(itemID);
-                playerScript.PlayPickupSound();
+                playerScript.PlayHealthPickupSound();
+                //playerScript.PlayPickupSound();
                 Destroy(gameObject);
             }
             else{

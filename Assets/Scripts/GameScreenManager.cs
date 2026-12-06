@@ -22,7 +22,7 @@ public class GameScreenManager : MonoBehaviour
 
     public void ShowWinScreen()
     {
-
+        Cursor.lockState = CursorLockMode.None;
         audioSource.PlayOneShot(winSound);
 
         winPanel.SetActive(true);
@@ -36,7 +36,7 @@ public class GameScreenManager : MonoBehaviour
     public void ShowLoseScreen()
     {
 
-        audioSource.PlayOneShot(winSound);
+        //audioSource.PlayOneShot(winSound);
         
         losePanel.SetActive(true);
         winPanel.SetActive(false);
@@ -49,7 +49,6 @@ public class GameScreenManager : MonoBehaviour
     public void RestartGame()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-
+        SceneManager.LoadScene("TitleScreen");
     }
 }

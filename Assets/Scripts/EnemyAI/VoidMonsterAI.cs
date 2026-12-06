@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+//using System.Threading.Tasks.Dataflow;
 using UnityEngine;
 
 public class VoidMonsterAI : MonoBehaviour
@@ -12,6 +13,8 @@ public class VoidMonsterAI : MonoBehaviour
     public float waypointRadius = 0.2f;
     public float timeToTarget = 0.25f;
     public float turnSpeed = 180f;
+    private Transform destination;
+    private int patrolCount;
 
     // stores the current A* path
     private List<Vector3> path = new List<Vector3>();
@@ -37,9 +40,22 @@ public class VoidMonsterAI : MonoBehaviour
             return;
         }
 
-        // randomly selects a patrol point
+        // selects the next patrol point
+        /*
+        if(IndexOf<Transform>(patrolPoints, destination) == patrolPoints.Length - 1)
+        {
+            destination = patrolPoints[0];
+        }
+        else{
+            destination =
+                patrolPoints[destination + 1];//Random.Range(0, patrolPoints.Length)];
+        }*/
+        if(patrolCount >= patrolPoints.Length)
+        {
+            patrolCount = 0;
+        }
         Transform destination =
-            patrolPoints[Random.Range(0, patrolPoints.Length)];
+            patrolPoints[patrolCount];
 
         // calculates an A* path to the selected point
         path = pathfinding.FindPath(
@@ -55,6 +71,7 @@ public class VoidMonsterAI : MonoBehaviour
         // chooses another destination when the path is finished
         if (path == null || currentWaypoint >= path.Count)
         {
+            patrolCount += 1;
             ChooseNewPatrolPoint();
             return;
         }
@@ -73,8 +90,9 @@ public class VoidMonsterAI : MonoBehaviour
         Vector3 direction = target - transform.position;
         float distance = direction.magnitude;
 
-        if (distance <= waypointRadius)
+        if (distance <= waypointRadius){
             return true;
+        }
 
         // uses Kinematic Arrive to approach each A* point
         float speed = Mathf.Min(

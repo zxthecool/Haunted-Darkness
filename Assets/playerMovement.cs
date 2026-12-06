@@ -67,6 +67,11 @@ public class playerMovement : MonoBehaviour
     public AudioClip itemPickupSound;
     public AudioClip damageSound;
     public AudioClip deathSound;
+    public AudioClip healthPickupSound;
+    public AudioClip extraHealthPickupSound;
+    public AudioClip hookShotSound;
+    public AudioClip mouseSound;
+    public AudioClip mouseHoleSound;
     public float footstepInterval = 0.45f;
     private float footstepTimer;
 
@@ -173,11 +178,15 @@ public class playerMovement : MonoBehaviour
                     //move target to clicked point on plane
                 //    targetTransform.position = new Vector3(hit.point.x, hit.point.y + .5f, hit.point.z);
                 //} 
-                if (hit.collider != null && hit.collider.tag == "grapplePoint")  animGrapple = true;
+                if (hit.collider != null && hit.collider.tag == "grapplePoint"){
+                    animGrapple = true;
+                    PlayHookShotSound();
+                }
                 break;
 
                 case 3: //Apple
                 if(playerHealth < maxPlayerHealth){
+                    PlayHealthPickupSound();
                     playerHealth += 1;
                     inventory.Remove(3);
                     if(inventory.Count != 0){
@@ -191,6 +200,7 @@ public class playerMovement : MonoBehaviour
 
                 case 4: //Mouse Amulet
                     if(!mouse && !mouseCooldown){
+                        PlayMouseSound();
                         storedPlayerHealth = playerHealth;
                         storedPlayerMaxHealth = maxPlayerHealth;
                         mouse = true;
@@ -204,6 +214,7 @@ public class playerMovement : MonoBehaviour
                     }
                     else if(!mouseCooldown && !mouseArea)
                     {
+                        PlayMouseSound();
                         playerHealth = storedPlayerHealth;
                         maxPlayerHealth = storedPlayerMaxHealth;
                         transform.localScale = playerScale;
@@ -525,6 +536,45 @@ public void PlayDeathSound()
         sfxSource.PlayOneShot(deathSound);
     }
 }
+public void PlayHealthPickupSound()
+    {
+        if (sfxSource != null && healthPickupSound != null)
+        {
+            sfxSource.PlayOneShot(healthPickupSound);
+        }
+    }
+
+public void PlayExtraHealthPickupSound()
+    {
+        if (sfxSource != null && extraHealthPickupSound != null)
+        {
+            sfxSource.PlayOneShot(extraHealthPickupSound, .25f);
+        }
+    }
+
+public void PlayHookShotSound()
+    {
+        if (sfxSource != null && hookShotSound != null)
+        {
+            sfxSource.PlayOneShot(hookShotSound, .5f);
+        }
+    }
+
+    public void PlayMouseSound()
+    {
+        if (sfxSource != null && mouseSound != null)
+        {
+            sfxSource.PlayOneShot(mouseSound, .25f);
+        }
+    }
+    public void PlayMouseHoleSound()
+    {
+        if (sfxSource != null && mouseHoleSound != null)
+        {
+            sfxSource.PlayOneShot(mouseHoleSound);
+        }
+    }
+    
 
 void HandleFootsteps()
 {
@@ -538,7 +588,8 @@ void HandleFootsteps()
 
     if (isWalking)
     {
-        footstepTimer -= Time.deltaTime;
+        footstepTimer = Mathf.Lerp(footstepTimer, -.1f, Time.deltaTime * 3.0f);
+        //footstepTimer -= Time.deltaTime;
 
         if (footstepTimer <= 0f)
         {
@@ -552,7 +603,7 @@ void HandleFootsteps()
         }
     else
         {
-        footstepTimer = 0f;
+        //footstepTimer = 0f;
         }
     }
 }
